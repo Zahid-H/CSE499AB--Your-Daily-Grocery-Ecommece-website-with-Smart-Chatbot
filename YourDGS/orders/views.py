@@ -127,6 +127,12 @@ def test(request,oid,pid):
             tran_id=payment_data['tran_id']
             amount=payment_data['amount']
             card_type=payment_data['card_type']
+            validation = requests.get('https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php',
+                                      params={'val_id': val_id, 'store_id': 'yourd637908d6ec03e',
+                                              'store_passwd': 'yourd637908d6ec03e@ssl', 'format': 'json'},
+                                      timeout=30).json()
+            if validation.get('status') not in ('VALID', 'VALIDATED') or validation.get('tran_id') != tran_id                     or Decimal(str(validation.get('amount', '0'))) != Decimal(str(order.order_total)):
+                return redirect('ordernotdone')
             order.is_ordered = True
             order.save()
             payment.payment_id=tran_id
